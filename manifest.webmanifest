@@ -1,0 +1,14 @@
+{
+  "name": "NotchLab",
+  "short_name": "NotchLab",
+  "description": "Ruído e música locais com faixa notch em torno da minha frequência de tinnitus (3150 Hz).",
+  "lang": "pt-BR",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

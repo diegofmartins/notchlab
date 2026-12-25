@@ -1,1 +1,45 @@
-# notchlab
+# NotchLab
+
+Web app pessoal para experimentar terapia sonora com filtro notch para o meu tinnitus.
+A frequência padrão, **3150 Hz**, é a frequência do meu zumbido, identificada por mim —
+o app foi feito para o meu uso, então ela vem pré-configurada.
+
+## O que faz
+
+- **Tom de teste** para localizar/conferir a frequência do zumbido, com slider em escala
+  logarítmica, ajustes em porcentagem, tom pulsado (0,7 s ligado / 0,7 s desligado),
+  conferência de oitava guiada (ouve f/2 → f → 2f e responde qual era) e histórico de
+  matches com mediana dos últimos 3.
+- **Ruído branco/rosa ou músicas locais** (arquivos do aparelho, nada é enviado para a
+  internet) com a faixa em torno da frequência central removida em tempo real:
+  - faixa de **1 oitava** (protocolo do tailor-made notched music training),
+  - faixa de **½ oitava** (mais natural para música),
+  - **5 cortes estreitos** em série — modo experimental, fora do protocolo estudado.
+- **Timer de sono** com fade-out nos últimos 15 segundos.
+- **Diário**: minutos de escuta por dia registrados automaticamente, sequência de dias,
+  registro semanal de intensidade/incômodo (0–10) e exportação em CSV.
+- **Visualizador de espectro** com eixo de frequência logarítmico e a faixa removida destacada.
+- Pensado para **iOS Safari**: keep-alive de áudio, Wake Lock opcional, Media Session
+  (controles na tela bloqueada) e PWA instalável com uso offline.
+
+## Como usar
+
+Sirva a pasta por HTTPS (por exemplo, GitHub Pages) e abra no Safari do iPhone.
+Para instalar: Compartilhar → Adicionar à Tela de Início.
+
+Uso típico: conferir a frequência no tom de teste, tocar em
+"Usar frequência atual como minha frequência", escolher ruído rosa ou uma playlist local
+e ouvir em volume confortável, acompanhando a evolução no diário.
+
+## Estrutura
+
+- `index.html` — o app inteiro (HTML, CSS e JS, sem dependências)
+- `manifest.webmanifest`, `sw.js`, `icon.svg` — PWA/offline
+
+Estado, diário e histórico ficam no `localStorage` do navegador.
+
+## Versão
+
+v3.2 — slider logarítmico, frequência-base, matching guiado com histórico, diário com
+exportação, limiter no master, loop de ruído sem clique, espectro em eixo log,
+Media Session e PWA.

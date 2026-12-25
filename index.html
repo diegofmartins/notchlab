@@ -6,7 +6,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0b0f17">
-    <title>NotchLab v3.1 — Alívio de Tinnitus</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <title>NotchLab v3.2 — Alívio de Tinnitus</title>
     <style>
         :root {
             --bg: #0b0f17;
@@ -232,6 +235,17 @@
             background: rgba(251, 113, 133, 0.14);
             border-color: rgba(251, 113, 133, 0.45);
         }
+
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .btn-cta { width: 100%; padding: 13px 16px; font-size: 0.95rem; font-weight: 700; border-radius: 12px; }
+        .hint { font-size: 0.78rem; color: var(--muted); margin: 0; }
+        .diary-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        @media (max-width: 540px) { .diary-stats { grid-template-columns: 1fr; } }
+        .stat-box { background: #0e1422; border: 1px solid #222e46; border-radius: 12px; padding: 10px 12px; }
+        .stat-value { font-size: 1.35rem; font-weight: 800; color: var(--accent); line-height: 1.1; }
+        .stat-label { font-size: 0.75rem; color: var(--muted); }
+        .history-list { margin: 0; padding-left: 18px; font-size: 0.82rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+        .history-list strong { color: var(--text); }
     </style>
 </head>
 <body>
@@ -242,7 +256,7 @@
         <header class="header">
             <div class="brand-group">
                 <div class="brand-row">
-                    <h1>Notch<span>Lab</span> <small style="font-size:0.75rem; color:var(--muted); font-weight:600;">v3.1</small></h1>
+                    <h1>Notch<span>Lab</span> <small style="font-size:0.75rem; color:var(--muted); font-weight:600;">v3.2</small></h1>
                     <span id="audioStatusPill" class="status-pill">Bloqueado</span>
                 </div>
                 <p class="subtitle">Faixa de 1 oitava, ½ oitava ou 5 cortes em série · ruído ou músicas locais · iOS Safari</p>
@@ -277,15 +291,15 @@
                 </div>
 
                 <div class="control-group">
-                    <input type="range" id="toneFreqSlider" min="200" max="14000" step="1" value="3150" aria-label="Controle deslizante de frequência">
+                    <input type="range" id="toneFreqSlider" min="0" max="1000" step="1" value="650" aria-label="Controle deslizante de frequência (escala logarítmica)">
                     <div class="control-label"><span>200 Hz</span><span>14.000 Hz</span></div>
                 </div>
 
                 <div class="btn-row-4">
-                    <button type="button" class="btn btn-sm" data-tone-step="-10">-10 Hz</button>
-                    <button type="button" class="btn btn-sm" data-tone-step="-1">-1 Hz</button>
-                    <button type="button" class="btn btn-sm" data-tone-step="1">+1 Hz</button>
-                    <button type="button" class="btn btn-sm" data-tone-step="10">+10 Hz</button>
+                    <button type="button" class="btn btn-sm" data-tone-pct="-2">-2%</button>
+                    <button type="button" class="btn btn-sm" data-tone-pct="-0.5">-0,5%</button>
+                    <button type="button" class="btn btn-sm" data-tone-pct="0.5">+0,5%</button>
+                    <button type="button" class="btn btn-sm" data-tone-pct="2">+2%</button>
                 </div>
 
                 <div class="btn-row-5">
@@ -319,9 +333,30 @@
                     ↻ Recalcular Harmônicos a partir do Tom
                 </button>
 
-                <button type="button" id="btnOctCheck" class="btn btn-sm">Conferir oitava: ouvir f/2 → f → 2f</button>
+                <button type="button" id="btnPulseToggle" class="btn btn-sm" aria-pressed="true">Tom pulsado: ligado (0,7 s ligado / 0,7 s desligado)</button>
+
+                <button type="button" id="btnOctCheck" class="btn btn-sm">Conferir oitava: ouvir f/2 → f → 2f e responder</button>
+                <div id="octCheckBox" style="display:none; flex-direction:column; gap:8px;">
+                    <p class="hint" id="octCheckStatus"></p>
+                    <div class="btn-row-3" id="octCheckAnswers" style="display:none;">
+                        <button type="button" class="btn btn-sm" data-oct-answer="0.5">f/2 era o meu zumbido</button>
+                        <button type="button" class="btn btn-sm" data-oct-answer="1">f era o meu zumbido</button>
+                        <button type="button" class="btn btn-sm" data-oct-answer="2">2f era o meu zumbido</button>
+                    </div>
+                </div>
 
                 <button type="button" id="btnToggleTone" class="btn btn-toggle">▶ Ligar Tom de Teste</button>
+
+                <button type="button" id="btnUseAsCenter" class="btn btn-primary btn-cta">Usar frequência atual como minha frequência (base + corte central)</button>
+
+                <div class="control-group">
+                    <div class="control-label"><span>Histórico de matches</span><strong id="matchMedianLabel"></strong></div>
+                    <ul class="history-list" id="matchHistoryList"></ul>
+                    <div class="btn-row-2">
+                        <button type="button" class="btn btn-sm" id="btnRecordMatch">Registrar match atual</button>
+                        <button type="button" class="btn btn-sm" id="btnApplyMedian">Aplicar mediana (últimos 3)</button>
+                    </div>
+                </div>
             </section>
 
             <!-- 2. Player de Ruído / Músicas -->
@@ -401,9 +436,35 @@
             <div class="btn-row-3">
                 <button type="button" class="btn" id="btnModeOct">Faixa de 1 oitava</button>
                 <button type="button" class="btn" id="btnModeHalf">Faixa de ½ oitava</button>
-                <button type="button" class="btn" id="btnModeCuts">5 cortes estreitos</button>
+                <button type="button" class="btn" id="btnModeCuts">5 cortes estreitos (experimental)</button>
             </div>
             <div class="notch-grid" id="notchGrid"></div>
+        </section>
+
+        <!-- 4. Diário -->
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">4. Diário</h2>
+                    <p class="card-subtitle">Tempo de escuta registrado automaticamente ao tocar ruído/música; sintomas uma vez por semana</p>
+                </div>
+                <button type="button" class="btn btn-sm" id="btnExportCsv">Exportar CSV</button>
+            </div>
+            <div class="diary-stats">
+                <div class="stat-box"><div class="stat-value" id="diaryToday">0 min</div><div class="stat-label">escuta hoje</div></div>
+                <div class="stat-box"><div class="stat-value" id="diaryWeek">0 min</div><div class="stat-label">escuta nos últimos 7 dias</div></div>
+                <div class="stat-box"><div class="stat-value" id="diaryStreak">0</div><div class="stat-label">dias seguidos com escuta</div></div>
+            </div>
+            <div class="control-group">
+                <div class="control-label"><span>Intensidade do zumbido agora (0–10)</span><strong id="symptomLoudLabel">5</strong></div>
+                <input type="range" id="symptomLoudSlider" min="0" max="10" step="1" value="5" aria-label="Intensidade do zumbido de 0 a 10">
+            </div>
+            <div class="control-group">
+                <div class="control-label"><span>Quanto incomoda (0–10)</span><strong id="symptomDistressLabel">5</strong></div>
+                <input type="range" id="symptomDistressSlider" min="0" max="10" step="1" value="5" aria-label="Incômodo do zumbido de 0 a 10">
+            </div>
+            <button type="button" class="btn btn-sm" id="btnSaveSymptoms">Registrar sintomas de hoje</button>
+            <ul class="history-list" id="symptomHistoryList"></ul>
         </section>
 
         <!-- Visualizador -->
@@ -415,7 +476,7 @@
                 </div>
             </div>
             <div class="canvas-wrap">
-                <canvas id="spectrumCanvas"></canvas>
+                <canvas id="spectrumCanvas" role="img" aria-label="Espectro do áudio em tempo real, eixo de frequência logarítmico, com a faixa removida destacada"></canvas>
             </div>
         </section>
     </div>
@@ -436,11 +497,19 @@
             };
 
             var STORAGE_KEY = 'notchlab_v4_state';
+            var DIARY_KEY = 'notchlab_diary_v1';
+            var MATCH_KEY = 'notchlab_matches_v1';
+            var FREQ_MIN = 200, FREQ_MAX = 14000;
+            // Sliders de frequência usam escala logarítmica: posição 0..1000 <-> 200..14000 Hz
+            function freqToSlider(f) { return Math.round(1000 * Math.log(clamp(f, FREQ_MIN, FREQ_MAX, 3150) / FREQ_MIN) / Math.log(FREQ_MAX / FREQ_MIN)); }
+            function sliderToFreq(v) { return Math.round(FREQ_MIN * Math.pow(FREQ_MAX / FREQ_MIN, clamp(v, 0, 1000, 650) / 1000)); }
             var NOTCH_COLORS = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#fb7185'];
             var NOTCH_LABELS = ['f/4', 'f/2', 'Fundamental', '2x', '3x'];
 
             var DEFAULT_STATE = {
                 toneFreq: 3150,
+                baseFreq: 3150,
+                pulseTone: true,
                 mode: 'octave',
                 toneVol: 0.20,
                 noiseType: 'pink',
@@ -462,6 +531,8 @@
             function cloneDefaultState() {
                 return {
                     toneFreq: DEFAULT_STATE.toneFreq,
+                    baseFreq: DEFAULT_STATE.baseFreq,
+                    pulseTone: DEFAULT_STATE.pulseTone,
                     mode: DEFAULT_STATE.mode,
                     toneVol: DEFAULT_STATE.toneVol,
                     noiseType: DEFAULT_STATE.noiseType,
@@ -482,6 +553,8 @@
                         ? parsed.mode : 'octave';
                     return {
                         toneFreq: Math.round(clamp(parsed.toneFreq, 200, 14000, DEFAULT_STATE.toneFreq)),
+                        baseFreq: Math.round(clamp(parsed.baseFreq, 200, 14000, DEFAULT_STATE.baseFreq)),
+                        pulseTone: parsed.pulseTone !== false,
                         mode: validMode,
                         toneVol: clamp(parsed.toneVol, 0, 0.5, DEFAULT_STATE.toneVol),
                         noiseType: parsed.noiseType === 'white' ? 'white' : 'pink',
@@ -504,6 +577,8 @@
                 try {
                     var toSave = {
                         toneFreq: state.toneFreq,
+                        baseFreq: state.baseFreq,
+                        pulseTone: state.pulseTone,
                         mode: state.mode,
                         toneVol: state.toneVol,
                         noiseType: state.noiseType === 'music' ? 'pink' : state.noiseType,
@@ -525,6 +600,12 @@
             var toneOsc = null;
             var toneGain = null;
             var isTonePlaying = false;
+            var pulseTimerId = null;
+            var pulsePhaseOn = true;
+            var octCheckBase = null;
+            var sessionStartedAt = null;
+            var spectrumData = null;
+            var lastSpectrumDraw = 0;
 
             var noiseSource = null;
             var noiseGain = null;
@@ -670,7 +751,15 @@
                         analyser = audioCtx.createAnalyser();
                         analyser.fftSize = 2048;
                         analyser.smoothingTimeConstant = 0.8;
-                        masterGain.connect(analyser);
+                        // Teto de segurança: tom + ruído + música somam sem estourar
+                        var limiter = audioCtx.createDynamicsCompressor();
+                        limiter.threshold.value = -12;
+                        limiter.knee.value = 6;
+                        limiter.ratio.value = 12;
+                        limiter.attack.value = 0.003;
+                        limiter.release.value = 0.25;
+                        masterGain.connect(limiter);
+                        limiter.connect(analyser);
                         analyser.connect(audioCtx.destination);
                         audioCtx.addEventListener('statechange', updateAudioStatus);
                     }
@@ -740,9 +829,9 @@
                         updateWakeLockButton();
                         return;
                     }
+                    wakeLockWanted = true;
                     navigator.wakeLock.request('screen').then(function (sentinel) {
                         wakeLockSentinel = sentinel;
-                        wakeLockWanted = true;
                         showNotice('');
                         wakeLockSentinel.addEventListener('release', function () {
                             wakeLockSentinel = null;
@@ -784,14 +873,17 @@
                 if (noiseBuffers[type]) return noiseBuffers[type];
                 var sampleRate = audioCtx ? audioCtx.sampleRate : 44100;
                 var length = sampleRate * 4;
+                var fade = Math.floor(sampleRate * 0.5);
                 var buffer = audioCtx.createBuffer(2, length, sampleRate);
                 for (var ch = 0; ch < 2; ch++) {
-                    var out = buffer.getChannelData(ch);
+                    // Gera fade amostras a mais e funde o rabo no início: loop sem clique
+                    var raw = new Float32Array(length + fade);
+                    var out = raw;
                     if (type === 'white') {
-                        for (var i = 0; i < length; i++) out[i] = (Math.random() * 2 - 1) * 0.45;
+                        for (var i = 0; i < raw.length; i++) out[i] = (Math.random() * 2 - 1) * 0.45;
                     } else {
                         var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-                        for (var j = 0; j < length; j++) {
+                        for (var j = 0; j < raw.length; j++) {
                             var white = Math.random() * 2 - 1;
                             b0 = 0.99886 * b0 + white * 0.0555179;
                             b1 = 0.99332 * b1 + white * 0.0750759;
@@ -803,9 +895,36 @@
                             b6 = white * 0.115926;
                         }
                     }
+                    var dest = buffer.getChannelData(ch);
+                    for (var k = 0; k < length; k++) dest[k] = raw[k];
+                    for (var m = 0; m < fade; m++) {
+                        var t = m / fade;
+                        dest[m] = raw[m] * t + raw[length + m] * (1 - t);
+                    }
                 }
                 noiseBuffers[type] = buffer;
                 return buffer;
+            }
+
+            function applyToneGain() {
+                if (!toneGain || !audioCtx) return;
+                var target = (state.pulseTone && !pulsePhaseOn) ? 0.0001 : clamp(state.toneVol, 0, 1, 0.2);
+                try { toneGain.gain.setTargetAtTime(Math.max(0.0001, target), audioCtx.currentTime, 0.03); } catch (e) {}
+            }
+
+            function startPulse() {
+                stopPulse();
+                pulsePhaseOn = true;
+                if (!state.pulseTone) return;
+                pulseTimerId = window.setInterval(function () {
+                    pulsePhaseOn = !pulsePhaseOn;
+                    applyToneGain();
+                }, 700);
+            }
+
+            function stopPulse() {
+                if (pulseTimerId) { window.clearInterval(pulseTimerId); pulseTimerId = null; }
+                pulsePhaseOn = true;
             }
 
             function startTone() {
@@ -822,6 +941,7 @@
                     toneGain.connect(masterGain);
                     toneOsc.start(now);
                     isTonePlaying = true;
+                    startPulse();
                     updateBadges();
                 } catch (err) {
                     lastAudioError = (err && err.message) ? err.message : 'erro no tom';
@@ -830,6 +950,7 @@
             }
 
             function stopTone() {
+                stopPulse();
                 try {
                     if (!toneOsc || !toneGain || !audioCtx) { stopToneImmediate(); updateBadges(); return; }
                     var now = audioCtx.currentTime;
@@ -848,6 +969,7 @@
             }
 
             function stopToneImmediate() {
+                stopPulse();
                 try { if (toneOsc) { toneOsc.stop(); toneOsc.disconnect(); } } catch (e) {}
                 try { if (toneGain) toneGain.disconnect(); } catch (e) {}
                 toneOsc = null; toneGain = null; isTonePlaying = false;
@@ -905,7 +1027,7 @@
                     } else if (state.mode === 'half') {
                         modeHelpEl.textContent = 'Remove ½ oitava (' + low + ' Hz a ' + high + ' Hz) — mais natural para ouvir música.';
                     } else {
-                        modeHelpEl.textContent = '5 cortes estreitos em série (fundamental e múltiplos).';
+                        modeHelpEl.textContent = '5 cortes estreitos em série (fundamental e múltiplos) — modo experimental, fora do protocolo de faixa estudado.';
                     }
                 }
                 [0, 1, 3, 4].forEach(function (i) {
@@ -923,7 +1045,7 @@
                 state.mode = mode;
                 saveState();
                 applyMode();
-                if (isNoisePlaying) { stopNoiseImmediate(); startNoise(); }
+                restartNoiseSmooth();
             }
 
             function applyNotchParams(index) {
@@ -944,6 +1066,123 @@
                         f.type = 'allpass';
                     }
                 } catch (e) {}
+            }
+
+            function loadJson(key, fallback) {
+                try {
+                    var raw = window.localStorage.getItem(key);
+                    var parsed = raw ? JSON.parse(raw) : null;
+                    return (parsed && typeof parsed === 'object') ? parsed : fallback;
+                } catch (e) { return fallback; }
+            }
+            function saveJson(key, value) {
+                try { window.localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+            }
+            function todayKey(d) {
+                d = d || new Date();
+                return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            }
+            function loadDiary() {
+                var d = loadJson(DIARY_KEY, null);
+                if (!d || typeof d !== 'object') d = {};
+                if (!d.minutes || typeof d.minutes !== 'object') d.minutes = {};
+                if (!Array.isArray(d.symptoms)) d.symptoms = [];
+                return d;
+            }
+            function recordSessionMinutes() {
+                if (!sessionStartedAt) return;
+                var mins = (Date.now() - sessionStartedAt) / 60000;
+                sessionStartedAt = null;
+                if (mins < 0.05) return;
+                var diary = loadDiary();
+                var key = todayKey();
+                diary.minutes[key] = Math.round(((diary.minutes[key] || 0) + mins) * 10) / 10;
+                saveJson(DIARY_KEY, diary);
+                renderDiary();
+            }
+            function fmtMinutes(m) {
+                if (m >= 60) return Math.floor(m / 60) + 'h' + String(Math.round(m % 60)).padStart(2, '0');
+                return Math.round(m) + ' min';
+            }
+            function renderDiary() {
+                var diary = loadDiary();
+                var today = diary.minutes[todayKey()] || 0;
+                var week = 0, streak = 0;
+                for (var i = 0; i < 7; i++) {
+                    var d = new Date(); d.setDate(d.getDate() - i);
+                    week += diary.minutes[todayKey(d)] || 0;
+                }
+                for (var j = 0; j < 365; j++) {
+                    var dd = new Date(); dd.setDate(dd.getDate() - j);
+                    if ((diary.minutes[todayKey(dd)] || 0) > 0) streak++;
+                    else if (j > 0) break;
+                }
+                var el;
+                el = document.getElementById('diaryToday'); if (el) el.textContent = fmtMinutes(today);
+                el = document.getElementById('diaryWeek'); if (el) el.textContent = fmtMinutes(week);
+                el = document.getElementById('diaryStreak'); if (el) el.textContent = streak;
+                var list = document.getElementById('symptomHistoryList');
+                if (list) {
+                    var last = diary.symptoms.slice(-6).reverse();
+                    list.innerHTML = last.length ? last.map(function (e) {
+                        return '<li><strong>' + e.date + '</strong> · intensidade ' + e.loud + '/10 · incômodo ' + e.distress + '/10</li>';
+                    }).join('') : '<li>Nenhum registro de sintomas ainda.</li>';
+                }
+            }
+            function loadMatches() {
+                var m = loadJson(MATCH_KEY, null);
+                return Array.isArray(m) ? m : [];
+            }
+            function recordMatch(freq) {
+                var matches = loadMatches();
+                matches.push({ date: todayKey(), freq: Math.round(freq) });
+                saveJson(MATCH_KEY, matches.slice(-50));
+                renderMatches();
+            }
+            function matchMedian() {
+                var last = loadMatches().slice(-3).map(function (m) { return m.freq; }).sort(function (a, b) { return a - b; });
+                if (!last.length) return null;
+                return last[Math.floor(last.length / 2)];
+            }
+            function renderMatches() {
+                var list = document.getElementById('matchHistoryList');
+                var label = document.getElementById('matchMedianLabel');
+                var matches = loadMatches();
+                var med = matchMedian();
+                if (label) label.textContent = med ? 'mediana: ' + med + ' Hz' : '';
+                if (list) {
+                    var last = matches.slice(-5).reverse();
+                    list.innerHTML = last.length ? last.map(function (m) {
+                        return '<li><strong>' + m.freq + ' Hz</strong> · ' + m.date + '</li>';
+                    }).join('') : '<li>Nenhum match registrado ainda.</li>';
+                }
+            }
+            function updateMediaSession() {
+                try {
+                    if (!('mediaSession' in navigator)) return;
+                    var titles = { white: 'Ruído branco com notch', pink: 'Ruído rosa com notch', music: 'Música com notch' };
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title: titles[state.noiseType] || 'NotchLab',
+                        artist: 'NotchLab · centro ' + state.notches[2].freq + ' Hz'
+                    });
+                    navigator.mediaSession.playbackState = isNoisePlaying ? 'playing' : 'paused';
+                    navigator.mediaSession.setActionHandler('play', function () { if (!isNoisePlaying) startNoise(); });
+                    navigator.mediaSession.setActionHandler('pause', function () { if (isNoisePlaying) stopNoise(); });
+                    navigator.mediaSession.setActionHandler('stop', function () { muteAll(); });
+                    navigator.mediaSession.setActionHandler('nexttrack', function () {
+                        var b = document.getElementById('btnNextTrack'); if (b) b.click();
+                    });
+                    navigator.mediaSession.setActionHandler('previoustrack', function () {
+                        var b = document.getElementById('btnPrevTrack'); if (b) b.click();
+                    });
+                } catch (e) {}
+            }
+            function restartNoiseSmooth() {
+                if (!isNoisePlaying) return;
+                if (noiseGain && audioCtx) {
+                    try { noiseGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.04); } catch (e) {}
+                    window.setTimeout(function () { stopNoiseImmediate(); startNoise(); }, 160);
+                } else { stopNoiseImmediate(); startNoise(); }
             }
 
             function startNoise() {
@@ -984,7 +1223,9 @@
                     noiseGain.connect(masterGain);
                     noiseSource.start(now);
                     isNoisePlaying = true;
+                    if (!sessionStartedAt) sessionStartedAt = Date.now();
                     updateBadges();
+                    updateMediaSession();
                 } catch (err) {
                     lastAudioError = (err && err.message) ? err.message : 'erro no ruído';
                     updateAudioStatus();
@@ -999,6 +1240,8 @@
                     var octRefs = octNodes.slice();
                     noiseSource = null; noiseGain = null; notchFilters = [null, null, null, null, null]; octNodes = [];
                     isNoisePlaying = false;
+                    recordSessionMinutes();
+                    updateMediaSession();
                     gainRef.gain.cancelScheduledValues(now);
                     gainRef.gain.setValueAtTime(Math.max(0.0001, gainRef.gain.value), now);
                     gainRef.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
@@ -1020,6 +1263,8 @@
                 try { if (noiseGain) noiseGain.disconnect(); } catch (e) {}
                 noiseSource = null; noiseGain = null; notchFilters = [null, null, null, null, null]; octNodes = [];
                 isNoisePlaying = false;
+                recordSessionMinutes();
+                updateMediaSession();
                 stopKeepAliveMediaIfIdle();
             }
 
@@ -1092,9 +1337,9 @@
                         }
                     }
                     if (timerRemainingSec <= 0) {
-                        cancelTimer();
                         stopToneImmediate();
                         stopNoiseImmediate();
+                        cancelTimer();
                         releaseWakeLock();
                         updateBadges();
                         return;
@@ -1143,7 +1388,8 @@
                 state.toneFreq = f;
                 if (toneFreqDisplay) toneFreqDisplay.innerHTML = f + '<span>Hz</span>';
                 if (toneFreqInput) toneFreqInput.value = f;
-                if (toneFreqSlider) toneFreqSlider.value = f;
+                if (toneFreqSlider) toneFreqSlider.value = freqToSlider(f);
+                if (btnBase1x) btnBase1x.textContent = '1x (' + state.baseFreq + ')';
                 try {
                     if (toneOsc && audioCtx) {
                         toneOsc.frequency.cancelScheduledValues(audioCtx.currentTime);
@@ -1159,7 +1405,7 @@
                 var numEl = document.getElementById('notchFreqInput_' + index);
                 var rngEl = document.getElementById('notchFreqSlider_' + index);
                 if (numEl) numEl.value = f;
-                if (rngEl) rngEl.value = f;
+                if (rngEl) rngEl.value = freqToSlider(f);
                 applyNotchParams(index);
                 saveState();
             }
@@ -1188,13 +1434,13 @@
                                         '<span style="font-size:0.75rem; color:var(--muted);">Hz</span>' +
                                     '</span>' +
                                 '</div>' +
-                                '<input type="range" id="notchFreqSlider_' + i + '" min="200" max="14000" step="1" value="' + cfg.freq + '">' +
+                                '<input type="range" id="notchFreqSlider_' + i + '" min="0" max="1000" step="1" value="' + freqToSlider(cfg.freq) + '" aria-label="Frequência do Corte ' + (i + 1) + ' (escala logarítmica)">' +
                             '</div>' +
                             '<div class="btn-row-4">' +
-                                '<button type="button" class="btn btn-sm" data-notch-step="' + i + ':-10">-10</button>' +
-                                '<button type="button" class="btn btn-sm" data-notch-step="' + i + ':-1">-1</button>' +
-                                '<button type="button" class="btn btn-sm" data-notch-step="' + i + ':1">+1</button>' +
-                                '<button type="button" class="btn btn-sm" data-notch-step="' + i + ':10">+10</button>' +
+                                '<button type="button" class="btn btn-sm" data-notch-pct="' + i + ':-2">-2%</button>' +
+                                '<button type="button" class="btn btn-sm" data-notch-pct="' + i + ':-0.5">-0,5%</button>' +
+                                '<button type="button" class="btn btn-sm" data-notch-pct="' + i + ':0.5">+0,5%</button>' +
+                                '<button type="button" class="btn btn-sm" data-notch-pct="' + i + ':2">+2%</button>' +
                             '</div>' +
                             '<div class="control-group">' +
                                 '<div class="control-label">' +
@@ -1223,7 +1469,7 @@
                         saveState();
                     });
                     if (numInput) numInput.addEventListener('change', function () { setNotchFreq(i, numInput.value); });
-                    if (rngInput) rngInput.addEventListener('input', function () { setNotchFreq(i, rngInput.value); });
+                    if (rngInput) rngInput.addEventListener('input', function () { setNotchFreq(i, sliderToFreq(rngInput.value)); });
                     if (qSlider) qSlider.addEventListener('input', function () {
                         var q = Number(clamp(qSlider.value, 1, 15, 8).toFixed(1));
                         state.notches[i].q = q;
@@ -1233,12 +1479,12 @@
                     });
                 });
 
-                notchGrid.querySelectorAll('[data-notch-step]').forEach(function (btn) {
+                notchGrid.querySelectorAll('[data-notch-pct]').forEach(function (btn) {
                     btn.addEventListener('click', function () {
-                        var parts = String(btn.dataset.notchStep || '').split(':');
-                        var idx = Number(parts[0]), delta = Number(parts[1]);
-                        if (Number.isInteger(idx) && state.notches[idx] && Number.isFinite(delta)) {
-                            setNotchFreq(idx, state.notches[idx].freq + delta);
+                        var parts = String(btn.dataset.notchPct || '').split(':');
+                        var idx = Number(parts[0]), pct = Number(parts[1]);
+                        if (Number.isInteger(idx) && state.notches[idx] && Number.isFinite(pct)) {
+                            setNotchFreq(idx, state.notches[idx].freq * (1 + pct / 100));
                         }
                     });
                 });
@@ -1258,10 +1504,18 @@
                 }
             }
 
-            function drawSpectrum() {
+            function freqToX(f, width) {
+                var t = Math.log(clamp(f, FREQ_MIN, FREQ_MAX, FREQ_MIN) / FREQ_MIN) / Math.log(FREQ_MAX / FREQ_MIN);
+                return t * width;
+            }
+
+            function drawSpectrum(ts) {
                 try {
                     window.requestAnimationFrame(drawSpectrum);
                     if (!canvas || !canvasCtx) return;
+                    if (document.visibilityState === 'hidden') return;
+                    if (ts && ts - lastSpectrumDraw < 50) return;
+                    lastSpectrumDraw = ts || 0;
                     var dpr = Math.min(window.devicePixelRatio || 1, 2);
                     var width = canvas.width / dpr;
                     var height = canvas.height / dpr;
@@ -1278,24 +1532,33 @@
                         var y = (height / 4) * i;
                         canvasCtx.beginPath(); canvasCtx.moveTo(0, y); canvasCtx.lineTo(width, y); canvasCtx.stroke();
                     }
+                    canvasCtx.fillStyle = 'rgba(142, 160, 189, 0.7)';
+                    canvasCtx.font = '10px -apple-system, BlinkMacSystemFont, sans-serif';
+                    [250, 500, 1000, 2000, 4000, 8000].forEach(function (gf) {
+                        var gx = freqToX(gf, width);
+                        canvasCtx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+                        canvasCtx.beginPath(); canvasCtx.moveTo(gx, 0); canvasCtx.lineTo(gx, height - 14); canvasCtx.stroke();
+                        canvasCtx.fillText(gf >= 1000 ? (gf / 1000) + 'k' : String(gf), gx + 3, height - 4);
+                    });
 
                     if (analyser && audioCtx) {
-                        var freqData = new Uint8Array(analyser.frequencyBinCount);
-                        analyser.getByteFrequencyData(freqData);
+                        if (!spectrumData || spectrumData.length !== analyser.frequencyBinCount) {
+                            spectrumData = new Uint8Array(analyser.frequencyBinCount);
+                        }
+                        analyser.getByteFrequencyData(spectrumData);
                         var nyquist = audioCtx.sampleRate / 2;
-                        var maxBin = Math.min(freqData.length - 1, Math.floor((maxDisplayFreq / nyquist) * freqData.length));
                         var bars = Math.max(32, Math.floor(width / 4));
                         var barW = width / bars;
+                        var grad = canvasCtx.createLinearGradient(0, 0, 0, height);
+                        grad.addColorStop(0, '#38bdf8');
+                        grad.addColorStop(1, 'rgba(56, 189, 248, 0.12)');
+                        canvasCtx.fillStyle = grad;
                         for (var b = 0; b < bars; b++) {
-                            var binIndex = Math.floor((b / bars) * maxBin);
-                            var val = freqData[binIndex] / 255;
-                            var barH = val * (height - 20);
-                            var x = b * barW;
-                            var grad = canvasCtx.createLinearGradient(0, height - barH, 0, height);
-                            grad.addColorStop(0, '#38bdf8');
-                            grad.addColorStop(1, 'rgba(56, 189, 248, 0.12)');
-                            canvasCtx.fillStyle = grad;
-                            canvasCtx.fillRect(x, height - barH, Math.max(1, barW - 1), barH);
+                            var bf = FREQ_MIN * Math.pow(FREQ_MAX / FREQ_MIN, b / bars);
+                            var binIndex = Math.min(spectrumData.length - 1, Math.floor((bf / nyquist) * spectrumData.length));
+                            var val = spectrumData[binIndex] / 255;
+                            var barH = val * (height - 34);
+                            canvasCtx.fillRect(b * barW, height - 14 - barH, Math.max(1, barW - 1), barH);
                         }
                     } else {
                         canvasCtx.fillStyle = 'rgba(142, 160, 189, 0.65)';
@@ -1310,9 +1573,9 @@
                         var factor = getBandFactor();
                         var fLow = fc / factor;
                         var fHigh = Math.min(maxDisplayFreq, fc * factor);
-                        var x1 = (fLow / maxDisplayFreq) * width;
-                        var x2 = (fHigh / maxDisplayFreq) * width;
-                        var xc = (fc / maxDisplayFreq) * width;
+                        var x1 = freqToX(fLow, width);
+                        var x2 = freqToX(fHigh, width);
+                        var xc = freqToX(fc, width);
 
                         canvasCtx.fillStyle = 'rgba(251, 113, 133, 0.18)';
                         canvasCtx.fillRect(x1, 0, Math.max(2, x2 - x1), height);
@@ -1331,7 +1594,7 @@
                     } else {
                         state.notches.forEach(function (cfg, idx) {
                             if (!cfg.enabled) return;
-                            var x = Math.min(width - 2, Math.max(2, (cfg.freq / maxDisplayFreq) * width));
+                            var x = Math.min(width - 2, Math.max(2, freqToX(cfg.freq, width)));
                             var color = NOTCH_COLORS[idx];
                             canvasCtx.strokeStyle = color;
                             canvasCtx.lineWidth = 2;
@@ -1354,21 +1617,22 @@
                 });
                 if (btnMuteAll) btnMuteAll.addEventListener('click', muteAll);
                 if (toneFreqInput) toneFreqInput.addEventListener('change', function () { setToneFreq(toneFreqInput.value); });
-                if (toneFreqSlider) toneFreqSlider.addEventListener('input', function () { setToneFreq(toneFreqSlider.value); });
+                if (toneFreqSlider) toneFreqSlider.addEventListener('input', function () { setToneFreq(sliderToFreq(toneFreqSlider.value)); });
 
-                document.querySelectorAll('[data-tone-step]').forEach(function (btn) {
-                    btn.addEventListener('click', function () { setToneFreq(state.toneFreq + Number(btn.dataset.toneStep)); });
+                document.querySelectorAll('[data-tone-pct]').forEach(function (btn) {
+                    btn.addEventListener('click', function () { setToneFreq(state.toneFreq * (1 + Number(btn.dataset.tonePct) / 100)); });
                 });
+                // Oitavas sempre relativas à frequência-base (não multiplicam em cadeia)
                 document.querySelectorAll('[data-harmonic-mult]').forEach(function (btn) {
-                    btn.addEventListener('click', function () { setToneFreq(Math.round(state.toneFreq * Number(btn.dataset.harmonicMult))); });
+                    btn.addEventListener('click', function () { setToneFreq(Math.round(state.baseFreq * Number(btn.dataset.harmonicMult))); });
                 });
-                if (btnBase1x) btnBase1x.addEventListener('click', function () { setToneFreq(3150); });
+                if (btnBase1x) btnBase1x.addEventListener('click', function () { setToneFreq(state.baseFreq); });
 
                 if (toneVolSlider) toneVolSlider.addEventListener('input', function () {
                     var v = clamp(toneVolSlider.value / 100, 0, 1, 0.2);
                     state.toneVol = v;
                     if (toneVolLabel) toneVolLabel.textContent = Math.round(v * 100) + '%';
-                    if (toneGain && audioCtx) { try { toneGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.04); } catch (e) {} }
+                    applyToneGain();
                     saveState();
                 });
 
@@ -1390,6 +1654,7 @@
 
                 if (btnRecalcHarmonics) btnRecalcHarmonics.addEventListener('click', function () {
                     var base = state.toneFreq;
+                    state.baseFreq = base;
                     [Math.round(base / 4), Math.round(base / 2), Math.round(base), Math.round(base * 2), Math.round(base * 3)]
                         .forEach(function (freq, idx) {
                             setNotchFreq(idx, freq);
@@ -1404,15 +1669,87 @@
                     saveState();
                 });
 
+                var btnPulseToggle = document.getElementById('btnPulseToggle');
+                function renderPulseToggle() {
+                    if (!btnPulseToggle) return;
+                    btnPulseToggle.textContent = 'Tom pulsado: ' + (state.pulseTone ? 'ligado (0,7 s ligado / 0,7 s desligado)' : 'desligado (contínuo)');
+                    btnPulseToggle.setAttribute('aria-pressed', String(state.pulseTone));
+                }
+                renderPulseToggle();
+                if (btnPulseToggle) btnPulseToggle.addEventListener('click', function () {
+                    state.pulseTone = !state.pulseTone;
+                    saveState();
+                    renderPulseToggle();
+                    if (isTonePlaying) { startPulse(); applyToneGain(); }
+                });
+
+                var btnUseAsCenter = document.getElementById('btnUseAsCenter');
+                if (btnUseAsCenter) btnUseAsCenter.addEventListener('click', function () {
+                    state.baseFreq = state.toneFreq;
+                    setNotchFreq(2, state.toneFreq);
+                    state.notches[2].enabled = true;
+                    var toggle = document.getElementById('notchToggle_2');
+                    var card = document.getElementById('notchCard_2');
+                    if (toggle) toggle.checked = true;
+                    if (card) card.classList.add('enabled');
+                    applyNotchParams(2);
+                    applyMode();
+                    updateActiveNotchCount();
+                    setToneFreq(state.toneFreq);
+                    saveState();
+                    btnUseAsCenter.textContent = '✓ Frequência central definida: ' + state.baseFreq + ' Hz';
+                    window.setTimeout(function () {
+                        btnUseAsCenter.textContent = 'Usar frequência atual como minha frequência (base + corte central)';
+                    }, 2500);
+                });
+
+                var btnRecordMatch = document.getElementById('btnRecordMatch');
+                if (btnRecordMatch) btnRecordMatch.addEventListener('click', function () { recordMatch(state.toneFreq); });
+                var btnApplyMedian = document.getElementById('btnApplyMedian');
+                if (btnApplyMedian) btnApplyMedian.addEventListener('click', function () {
+                    var med = matchMedian();
+                    if (med) setToneFreq(med);
+                });
+
                 if (btnOctCheck) btnOctCheck.addEventListener('click', function () {
+                    var box = document.getElementById('octCheckBox');
+                    var status = document.getElementById('octCheckStatus');
+                    var answers = document.getElementById('octCheckAnswers');
+                    octCheckBase = state.toneFreq;
+                    if (box) box.style.display = 'flex';
+                    if (answers) answers.style.display = 'none';
                     startTone();
                     if (!toneOsc || !audioCtx) return;
-                    var f = state.toneFreq, t = audioCtx.currentTime;
+                    stopPulse(); pulsePhaseOn = true; applyToneGain();
+                    var f = octCheckBase, t = audioCtx.currentTime;
+                    var seq = [Math.max(200, f / 2), f, Math.min(f * 2, 14000)];
+                    var names = ['f/2 (' + Math.round(seq[0]) + ' Hz)', 'f (' + f + ' Hz)', '2f (' + Math.round(seq[2]) + ' Hz)'];
                     toneOsc.frequency.cancelScheduledValues(t);
-                    [Math.max(200, f / 2), f, Math.min(f * 2, 14000)].forEach(function (v, k) {
-                        toneOsc.frequency.setValueAtTime(v, t + k * 1.4);
-                    });
+                    seq.forEach(function (v, k) { toneOsc.frequency.setValueAtTime(v, t + k * 1.4); });
                     toneOsc.frequency.setValueAtTime(f, t + 4.2);
+                    seq.forEach(function (v, k) {
+                        window.setTimeout(function () {
+                            if (status) status.textContent = 'Tocando ' + names[k] + '… compare com o seu zumbido.';
+                        }, k * 1400);
+                    });
+                    window.setTimeout(function () {
+                        stopTone();
+                        if (status) status.textContent = 'Qual dos três era o seu zumbido?';
+                        if (answers) answers.style.display = 'grid';
+                    }, 4200);
+                });
+                document.querySelectorAll('[data-oct-answer]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        if (!octCheckBase) return;
+                        var chosen = Math.round(clamp(octCheckBase * Number(btn.dataset.octAnswer), 200, 14000, octCheckBase));
+                        setToneFreq(chosen);
+                        recordMatch(chosen);
+                        var status = document.getElementById('octCheckStatus');
+                        var answers = document.getElementById('octCheckAnswers');
+                        if (status) status.textContent = 'Registrado: ' + chosen + ' Hz. Use "Usar frequência atual…" para aplicar como base e corte central.';
+                        if (answers) answers.style.display = 'none';
+                        octCheckBase = null;
+                    });
                 });
 
                 if (btnToggleTone) btnToggleTone.addEventListener('click', function () {
@@ -1427,7 +1764,7 @@
                         state.noiseType = nextType;
                         saveState();
                         updateBadges();
-                        if (isNoisePlaying) { stopNoiseImmediate(); startNoise(); }
+                        restartNoiseSmooth();
                     });
                 });
 
@@ -1484,7 +1821,50 @@
                 if (btnBackToNoise) btnBackToNoise.addEventListener('click', function () {
                     state.noiseType = 'pink';
                     updateBadges();
-                    if (isNoisePlaying) { stopNoiseImmediate(); startNoise(); }
+                    restartNoiseSmooth();
+                });
+
+                var loudSlider = document.getElementById('symptomLoudSlider');
+                var distressSlider = document.getElementById('symptomDistressSlider');
+                if (loudSlider) loudSlider.addEventListener('input', function () {
+                    document.getElementById('symptomLoudLabel').textContent = loudSlider.value;
+                });
+                if (distressSlider) distressSlider.addEventListener('input', function () {
+                    document.getElementById('symptomDistressLabel').textContent = distressSlider.value;
+                });
+                var btnSaveSymptoms = document.getElementById('btnSaveSymptoms');
+                if (btnSaveSymptoms) btnSaveSymptoms.addEventListener('click', function () {
+                    var diary = loadDiary();
+                    var key = todayKey();
+                    diary.symptoms = diary.symptoms.filter(function (e) { return e.date !== key; });
+                    diary.symptoms.push({
+                        date: key,
+                        loud: Number(loudSlider ? loudSlider.value : 5),
+                        distress: Number(distressSlider ? distressSlider.value : 5)
+                    });
+                    saveJson(DIARY_KEY, diary);
+                    renderDiary();
+                });
+                var btnExportCsv = document.getElementById('btnExportCsv');
+                if (btnExportCsv) btnExportCsv.addEventListener('click', function () {
+                    var diary = loadDiary();
+                    var lines = ['data,minutos_escuta,intensidade,incomodo'];
+                    var dates = {};
+                    Object.keys(diary.minutes).forEach(function (d) { dates[d] = true; });
+                    diary.symptoms.forEach(function (e) { dates[e.date] = true; });
+                    Object.keys(dates).sort().forEach(function (d) {
+                        var sym = diary.symptoms.filter(function (e) { return e.date === d; })[0];
+                        lines.push(d + ',' + (diary.minutes[d] || 0) + ',' + (sym ? sym.loud : '') + ',' + (sym ? sym.distress : ''));
+                    });
+                    lines.push('');
+                    lines.push('matches_hz');
+                    loadMatches().forEach(function (m) { lines.push(m.date + ',' + m.freq); });
+                    var blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+                    var a = document.createElement('a');
+                    a.href = URL.createObjectURL(blob);
+                    a.download = 'notchlab-diario.csv';
+                    a.click();
+                    window.setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
                 });
 
                 window.addEventListener('resize', resizeCanvas);
@@ -1494,12 +1874,15 @@
                 try {
                     if (toneFreqDisplay) toneFreqDisplay.innerHTML = state.toneFreq + '<span>Hz</span>';
                     if (toneFreqInput) toneFreqInput.value = state.toneFreq;
-                    if (toneFreqSlider) toneFreqSlider.value = state.toneFreq;
+                    if (toneFreqSlider) toneFreqSlider.value = freqToSlider(state.toneFreq);
+                    if (btnBase1x) btnBase1x.textContent = '1x (' + state.baseFreq + ')';
                     if (toneVolSlider) toneVolSlider.value = Math.round(state.toneVol * 100);
                     if (toneVolLabel) toneVolLabel.textContent = Math.round(state.toneVol * 100) + '%';
                     if (noiseVolSlider) noiseVolSlider.value = Math.round(state.noiseVol * 100);
                     if (noiseVolLabel) noiseVolLabel.textContent = Math.round(state.noiseVol * 100) + '%';
                     renderNotchCards();
+                    renderDiary();
+                    renderMatches();
                     applyMode();
                     updateBadges();
                     updateAudioStatus();
@@ -1518,6 +1901,12 @@
 
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
             else init();
+
+            if ('serviceWorker' in navigator && window.location.protocol.indexOf('http') === 0) {
+                window.addEventListener('load', function () {
+                    navigator.serviceWorker.register('sw.js').catch(function () {});
+                });
+            }
         })();
     </script>
 </body>
