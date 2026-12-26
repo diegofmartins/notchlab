@@ -1,5 +1,5 @@
 // NotchLab: cache simples para uso offline (stale-while-revalidate)
-const CACHE = 'notchlab-v3.2';
+const CACHE = 'notchlab-v3.2.1';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (event) => {

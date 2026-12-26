@@ -40,6 +40,6 @@ Estado, diário e histórico ficam no `localStorage` do navegador.
 
 ## Versão
 
-v3.2 — slider logarítmico, frequência-base, matching guiado com histórico, diário com
-exportação, limiter no master, loop de ruído sem clique, espectro em eixo log,
-Media Session e PWA.
+v3.2.1 — slider logarítmico, frequência-base, matching guiado com histórico, diário com
+exportação, limiter no master, espectro em eixo log, Media Session e PWA.
+(O crossfade no loop de ruído da v3.2 foi revertido: causava micro interrupção.)

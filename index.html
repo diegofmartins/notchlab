@@ -9,7 +9,7 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icon.svg">
-    <title>NotchLab v3.2 — Alívio de Tinnitus</title>
+    <title>NotchLab v3.2.1 — Alívio de Tinnitus</title>
     <style>
         :root {
             --bg: #0b0f17;
@@ -256,7 +256,7 @@
         <header class="header">
             <div class="brand-group">
                 <div class="brand-row">
-                    <h1>Notch<span>Lab</span> <small style="font-size:0.75rem; color:var(--muted); font-weight:600;">v3.2</small></h1>
+                    <h1>Notch<span>Lab</span> <small style="font-size:0.75rem; color:var(--muted); font-weight:600;">v3.2.1</small></h1>
                     <span id="audioStatusPill" class="status-pill">Bloqueado</span>
                 </div>
                 <p class="subtitle">Faixa de 1 oitava, ½ oitava ou 5 cortes em série · ruído ou músicas locais · iOS Safari</p>
@@ -873,17 +873,14 @@
                 if (noiseBuffers[type]) return noiseBuffers[type];
                 var sampleRate = audioCtx ? audioCtx.sampleRate : 44100;
                 var length = sampleRate * 4;
-                var fade = Math.floor(sampleRate * 0.5);
                 var buffer = audioCtx.createBuffer(2, length, sampleRate);
                 for (var ch = 0; ch < 2; ch++) {
-                    // Gera fade amostras a mais e funde o rabo no início: loop sem clique
-                    var raw = new Float32Array(length + fade);
-                    var out = raw;
+                    var out = buffer.getChannelData(ch);
                     if (type === 'white') {
-                        for (var i = 0; i < raw.length; i++) out[i] = (Math.random() * 2 - 1) * 0.45;
+                        for (var i = 0; i < length; i++) out[i] = (Math.random() * 2 - 1) * 0.45;
                     } else {
                         var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-                        for (var j = 0; j < raw.length; j++) {
+                        for (var j = 0; j < length; j++) {
                             var white = Math.random() * 2 - 1;
                             b0 = 0.99886 * b0 + white * 0.0555179;
                             b1 = 0.99332 * b1 + white * 0.0750759;
@@ -894,12 +891,6 @@
                             out[j] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.09;
                             b6 = white * 0.115926;
                         }
-                    }
-                    var dest = buffer.getChannelData(ch);
-                    for (var k = 0; k < length; k++) dest[k] = raw[k];
-                    for (var m = 0; m < fade; m++) {
-                        var t = m / fade;
-                        dest[m] = raw[m] * t + raw[length + m] * (1 - t);
                     }
                 }
                 noiseBuffers[type] = buffer;
