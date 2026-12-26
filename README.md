@@ -40,6 +40,7 @@ Estado, diário e histórico ficam no `localStorage` do navegador.
 
 ## Versão
 
-v3.2.1 — slider logarítmico, frequência-base, matching guiado com histórico, diário com
+v3.3 — faixa de oitava com Butterworth de 24ª ordem (144 dB/oitava, −66 dB no centro).
+v3.2 — slider logarítmico, frequência-base, matching guiado com histórico, diário com
 exportação, limiter no master, espectro em eixo log, Media Session e PWA.
 (O crossfade no loop de ruído da v3.2 foi revertido: causava micro interrupção.)
