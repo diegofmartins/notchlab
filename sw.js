@@ -1,6 +1,6 @@
 // NotchLab: cache simples para uso offline (stale-while-revalidate)
-const CACHE = 'notchlab-v4.0.1';
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
+const CACHE = 'notchlab-v4.0.2';
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)));

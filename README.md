@@ -34,12 +34,14 @@ e ouvir em volume confortável, acompanhando a evolução no diário.
 ## Estrutura
 
 - `index.html` — o app inteiro (HTML, CSS e JS, sem dependências)
-- `manifest.webmanifest`, `sw.js`, `icon.svg` — PWA/offline
+- `manifest.webmanifest`, `sw.js`, `icon.svg`, `apple-touch-icon.png` — PWA/offline
+- `og.png` — imagem de prévia do link ao compartilhar (WhatsApp, redes sociais)
 
 Estado, diário e histórico ficam no `localStorage` do navegador.
 
 ## Versão
 
+v4.0.2 — prévia do link ao compartilhar (Open Graph + og.png), descrição nos buscadores e ícone PNG para a tela de início do iPhone. Sem mudança no áudio.
 v4.0.1 — ícone novo na identidade da v4.0.
 v4.0 — repaginada visual e de ordem dos módulos para compartilhar: Ouvir → Sua
 frequência → Ajustes finos → Diário, identidade própria (papel quente, verde-eucalipto,
