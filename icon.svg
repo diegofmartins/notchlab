@@ -1,12 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#f6f2ea"/>
-  <g fill="#16685c">
-    <rect x="56" y="196" width="28" height="120" rx="14"/>
-    <rect x="104" y="156" width="28" height="200" rx="14"/>
-    <rect x="152" y="216" width="28" height="80" rx="14"/>
-    <rect x="332" y="216" width="28" height="80" rx="14"/>
-    <rect x="380" y="156" width="28" height="200" rx="14"/>
-    <rect x="428" y="196" width="28" height="120" rx="14"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NotchLab">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b7566"/>
+      <stop offset="1" stop-color="#0f554a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="18" y="18" width="476" height="476" rx="96" fill="none" stroke="#f6f2ea" stroke-opacity="0.16" stroke-width="3"/>
+  <!-- espectro: barras creme com um buraco no meio, onde mora o zumbido -->
+  <g fill="#f6f2ea">
+    <rect x="62"  y="216" width="30" height="80"  rx="15"/>
+    <rect x="112" y="176" width="30" height="160" rx="15"/>
+    <rect x="162" y="132" width="30" height="248" rx="15"/>
+    <rect x="320" y="132" width="30" height="248" rx="15"/>
+    <rect x="370" y="176" width="30" height="160" rx="15"/>
+    <rect x="420" y="216" width="30" height="80"  rx="15"/>
   </g>
-  <rect x="200" y="246" width="112" height="20" rx="10" fill="#a86f14"/>
+  <!-- o corte: traço âmbar atravessando o silêncio -->
+  <rect x="216" y="246" width="80" height="20" rx="10" fill="#e0aa4e"/>
+  <circle cx="256" cy="256" r="7" fill="#0f554a"/>
 </svg>

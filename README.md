@@ -40,6 +40,7 @@ Estado, diário e histórico ficam no `localStorage` do navegador.
 
 ## Versão
 
+v4.0.1 — ícone novo na identidade da v4.0.
 v4.0 — repaginada visual e de ordem dos módulos para compartilhar: Ouvir → Sua
 frequência → Ajustes finos → Diário, identidade própria (papel quente, verde-eucalipto,
 serifada nos títulos), claro/escuro conforme o aparelho.
