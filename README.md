@@ -40,6 +40,9 @@ Estado, diário e histórico ficam no `localStorage` do navegador.
 
 ## Versão
 
+v4.0 — repaginada visual e de ordem dos módulos para compartilhar: Ouvir → Sua
+frequência → Ajustes finos → Diário, identidade própria (papel quente, verde-eucalipto,
+serifada nos títulos), claro/escuro conforme o aparelho.
 v3.3 — faixa de oitava com Butterworth de 24ª ordem (144 dB/oitava, −66 dB no centro).
 v3.2 — slider logarítmico, frequência-base, matching guiado com histórico, diário com
 exportação, limiter no master, espectro em eixo log, Media Session e PWA.

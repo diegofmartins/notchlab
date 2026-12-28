@@ -1,14 +1,19 @@
 {
   "name": "NotchLab",
   "short_name": "NotchLab",
-  "description": "Ruído e música locais com faixa notch em torno da minha frequência de tinnitus (3150 Hz).",
+  "description": "Som contínuo com a faixa do seu zumbido removida: ruído ou suas músicas com um buraco onde o apito mora.",
   "lang": "pt-BR",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#0b0f17",
-  "theme_color": "#0b0f17",
+  "background_color": "#f6f2ea",
+  "theme_color": "#f6f2ea",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }
